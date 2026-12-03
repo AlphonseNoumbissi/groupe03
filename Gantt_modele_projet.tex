@@ -1,0 +1,234 @@
+% =====================================================================
+%  Planning du projet « Factures & Devis » — diagramme de Gantt (TikZ)
+%  Compiler avec pdflatex (ou lualatex), 2 passes inutiles : 1 suffit.
+%
+%  ZONES À MODIFIER (toutes repérées par « >>> À MODIFIER ») :
+%    1. Bloc « IDENTITÉ » : groupe, entreprise, date de mise à jour
+%    2. Bloc « ÉQUIPE »   : les 5 noms des responsables (un seul endroit)
+%    3. Bloc « OPTIONS »  : \marquerfalse pour retirer le surlignage jaune
+%  Les dates/barres s'ajustent dans le corps du Gantt :
+%    \tache[progress=NN, crit]{Intitulé}{Responsables}{début}{fin}
+%    \encore[progress=NN, crit]{début}{fin}   (2e/3e barre sur la même ligne)
+%       - dates au format AAAA-MM-JJ, la barre couvre les deux jours inclus
+%       - progress=NN : % réalisé (le reste est hachuré) ; 100 par défaut
+%       - crit        : contour rouge (chemin critique)
+% =====================================================================
+\documentclass[10pt]{article}
+\usepackage[a4paper,landscape,margin=1cm]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[french]{babel}
+\usepackage{amssymb}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{babel,patterns,calendar}
+\pgfdeclarelayer{bg}
+\pgfsetlayers{bg,main}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+
+% ---------------------------------------------------------------------
+%  OPTIONS
+% ---------------------------------------------------------------------
+\newif\ifmarquer
+\marquertrue   % >>> À MODIFIER : remplacer par \marquerfalse pour supprimer le surlignage jaune
+\newcommand{\aeditar}[1]{\ifmarquer{\setlength{\fboxsep}{0.6pt}\colorbox{yellow!75}{#1}}\else #1\fi}
+
+% ---------------------------------------------------------------------
+%  IDENTITÉ  (>>> À MODIFIER)
+% ---------------------------------------------------------------------
+\newcommand{\groupe}{\aeditar{G03}}                                   % >>> À MODIFIER : numéro de groupe
+\newcommand{\entreprise}{\aeditar{NAFSIM Sarl}}    % >>> À MODIFIER : nom de l'entreprise
+\newcommand{\dateMAJ}{2026-11-30}                                     % >>> À MODIFIER chaque lundi (AAAA-MM-JJ) : déplace aussi la ligne « Aujourd'hui »
+
+% ---------------------------------------------------------------------
+%  ÉQUIPE  (>>> À MODIFIER : un nom ici = modifié partout)
+% ---------------------------------------------------------------------
+\newcommand{\CP}{\aeditar{NOUMBISSI TEKEU I. A.}}   % >>> À MODIFIER : responsable CHEF DE PROJET
+\newcommand{\DBA}{\aeditar{MBILEU MBAKOP A. A.}}     % >>> À MODIFIER : responsable DE BASE DE DONNEES 
+\newcommand{\BACK}{\aeditar{SAAFOMAH TEZEMBON Z.}}     % >>> À MODIFIER : responsable CONCEPTEUR BACK-END
+\newcommand{\FRONT}{\aeditar{FONTSACK TASSODANG H.}}      % >>> À MODIFIER : responsable DEVELOPPEUR PDF/FRONT
+\newcommand{\QA}{\aeditar{IMRAHNATOU YAYA}}      % >>> À MODIFIER : responsable QUALITE & DOCUMENTATION
+\newcommand{\tous}{tous}
+
+% ---------------------------------------------------------------------
+%  Couleurs
+% ---------------------------------------------------------------------
+\definecolor{titre}{HTML}{17406F}
+\definecolor{pil}{HTML}{999999}
+\definecolor{pilfonce}{HTML}{444444}
+\definecolor{bdd}{HTML}{4A86C8}
+\definecolor{app}{HTML}{5E9A66}
+\definecolor{qua}{HTML}{E09A52}
+\definecolor{rouge}{HTML}{C8202A}
+\definecolor{fetes}{HTML}{DDDDDD}
+\definecolor{souten}{HTML}{D96A6A}
+\definecolor{entete}{HTML}{E8ECF0}
+\definecolor{gris}{HTML}{8C8C8C}
+
+% ---------------------------------------------------------------------
+%  Moteur du Gantt
+% ---------------------------------------------------------------------
+\newcount\jo \newcount\ja \newcount\rown
+\pgfcalendardatetojulian{2026-11-23}{\jo}   % origine du diagramme : lundi S48
+\newcommand{\offset}[2]{\pgfcalendardatetojulian{#1}{\ja}\edef#2{\the\numexpr\ja-\jo\relax}}
+\def\sectcol{pil}
+
+\pgfkeys{/gt/.is family}
+\pgfkeys{/gt/progress/.store in=\gtprog, /gt/crit/.code={\def\gtcrit{1}}}
+
+% barre interne sur la ligne courante
+\newcommand{\barre}[3][]{%
+  \def\gtprog{100}\def\gtcrit{0}\pgfkeys{/gt/.cd,#1}%
+  \offset{#2}{\xs}\offset{#3}{\xe}\edef\xe{\the\numexpr\xe+1\relax}%
+  \fill[\sectcol] (\xs,{\the\rown-0.31}) rectangle (\xe,{\the\rown+0.31});
+  \ifnum\gtprog<100
+    \pgfmathsetmacro{\xp}{\xs+(\xe-\xs)*\gtprog/100}%
+    \fill[pattern=north east lines,pattern color=white] (\xp,{\the\rown-0.31}) rectangle (\xe,{\the\rown+0.31});
+  \fi
+  \ifnum\gtcrit=1
+    \draw[rouge,line width=0.9pt] (\xs,{\the\rown-0.31}) rectangle (\xe,{\the\rown+0.31});
+  \fi
+}
+% \tache[progress=NN,crit]{intitulé}{responsables}{début}{fin}
+\newcommand{\tache}[5][]{%
+  \global\advance\rown by 1
+  \node[anchor=east,font=\scriptsize,inner sep=0pt] at (-0.4,\the\rown) {#2\,{\color{gris}[#3]}};
+  \barre[#1]{#4}{#5}%
+}
+% \encore[options]{début}{fin} : barre supplémentaire sur la même ligne
+\newcommand{\encore}[3][]{\barre[#1]{#2}{#3}}
+
+% \phase{intitulé}{début}{fin} : barre de synthèse d'une phase
+\newcommand{\phase}[3]{%
+  \global\advance\rown by 1
+  \offset{#2}{\xs}\offset{#3}{\xe}\edef\xe{\the\numexpr\xe+1\relax}%
+  \node[anchor=east,font=\scriptsize\bfseries,inner sep=0pt] at (-0.4,\the\rown) {#1};
+  \draw[pilfonce,line width=2pt] (\xs,\the\rown) -- (\xe,\the\rown);
+  \fill[pilfonce] (\xs,{\the\rown+0.4}) -- (\xs+0.25,{\the\rown+0.05}) -- (\xs-0.25,{\the\rown+0.05}) -- cycle;
+  \fill[pilfonce] (\xe,{\the\rown+0.4}) -- (\xe+0.25,{\the\rown+0.05}) -- (\xe-0.25,{\the\rown+0.05}) -- cycle;
+}
+
+% \jalon{date} : losange rouge en fin de journée (dépôt avant 23h59)
+\newcommand{\jalon}[1]{%
+  \offset{#1}{\xj}\edef\xj{\the\numexpr\xj+1\relax}%
+  \fill[rouge] (\xj,{\the\rown-0.42}) -- (\xj+0.42,\the\rown) -- (\xj,{\the\rown+0.42}) -- (\xj-0.42,\the\rown) -- cycle;
+}
+
+\newcommand{\resp}[1]{#1}
+
+\begin{document}
+% ------------------------------ Titre -------------------------------
+{\Large\bfseries\color{titre} Planning du projet « Factures \& Devis » -- \groupe{} -- \entreprise}%
+\hfill {\small Mise à jour : \dateMAJ}\par\vspace{1.5mm}
+
+% ------------------------------ Légende -----------------------------
+{\footnotesize
+\tikz[baseline=-0.3ex]\fill[pil] (0,0) rectangle (2.6mm,2.6mm); Pilotage\quad
+\tikz[baseline=-0.3ex]\fill[bdd] (0,0) rectangle (2.6mm,2.6mm); Base de données\quad
+\tikz[baseline=-0.3ex]\fill[app] (0,0) rectangle (2.6mm,2.6mm); Application\quad
+\tikz[baseline=-0.3ex]\fill[qua] (0,0) rectangle (2.6mm,2.6mm); Qualité \& recette\quad
+\tikz[baseline=-0.3ex]\draw[rouge,line width=0.7pt] (0,0) rectangle (4.5mm,2.6mm); chemin critique\quad
+$\blacklozenge$ jalon (dépôt avant 23h59)\quad
+{[\,]} responsable principal\quad
+partie hachurée : reste à faire (option \texttt{progress=})\par}
+\vspace{1mm}
+
+% ------------------------------- Gantt ------------------------------
+\noindent\makebox[\linewidth][r]{%
+\begin{tikzpicture}[x=2.1mm,y=-3.9mm,every node/.style={inner sep=0pt}]
+\rown=0
+
+% ----- PILOTAGE -----
+\def\sectcol{pil}
+\phase{Pilotage}{2026-11-25}{2027-01-22}
+\tache{Choix de la pile logicielle, dépôt structuré}{\CP}{2026-11-25}{2026-11-27}
+\tache{Rapports R3, R4, R5 (rédaction + dépôt)}{\CP, \QA}{2026-12-01}{2026-12-03}
+\encore{2026-12-15}{2026-12-17}
+\encore{2026-12-22}{2026-12-23}
+\tache{Rapport final \LaTeX{} et README}{\CP, \QA}{2027-01-04}{2027-01-14}
+
+% ----- BASE DE DONNÉES -----
+\def\sectcol{bdd}
+\phase{Base de données}{2026-11-25}{2027-01-06}
+\tache[crit]{01\_schema.sql (MLD de référence)}{\DBA}{2026-11-25}{2026-11-27}
+\tache{02\_contraintes\_triggers.sql}{\DBA, \BACK}{2026-11-27}{2026-11-29}
+\tache[crit]{03\_vues\_fonctions.sql (v\_totaux\_document)}{\DBA}{2026-11-28}{2026-11-30}
+\tache{04\_donnees\_test.sql (volumes EBD-12)}{\QA}{2026-11-28}{2026-12-01}
+\tache{Démonstration de la 3FN, table par table}{\DBA, \QA}{2026-11-30}{2026-12-02}
+\tache[crit]{Compteur + émission sans trou (CT-06)}{\DBA, \BACK}{2026-12-04}{2026-12-10}
+\tache{Déclencheur d’immuabilité (CT-05)}{\DBA}{2026-12-07}{2026-12-11}
+\tache{Rôles SQL GRANT/REVOKE (EBD-10)}{\DBA}{2026-12-14}{2026-12-16}
+\tache{Index + EXPLAIN (EBD-09)}{\DBA}{2026-12-18}{2026-12-22}
+\tache{05\_requetes\_metier.sql (EBD-13)}{\DBA, \QA}{2026-12-18}{2026-12-23}
+\tache{Sauvegarde et restauration (EBD-14)}{\DBA}{2027-01-04}{2027-01-06}
+
+% ----- APPLICATION -----
+\def\sectcol{app}
+\phase{Application}{2026-11-25}{2027-01-08}
+\tache[crit]{Squelette 3 tiers : connexion, liste clients, PDF d’essai}{\BACK, \FRONT}{2026-11-25}{2026-12-02}
+\tache{Authentification et rôles (EF-14)}{\BACK}{2026-12-03}{2026-12-08}
+\tache{Clients et catalogue (EF-02, EF-03)}{\FRONT, \BACK}{2026-12-04}{2026-12-10}
+\tache{Paramétrage de l’entreprise (EF-01)}{\FRONT}{2026-12-08}{2026-12-10}
+\tache[crit]{Éditeur de devis + totaux en direct (EF-04 à 06)}{\FRONT, \BACK}{2026-12-09}{2026-12-16}
+\tache{Émission, numéro, duplication (EF-07, EF-13)}{\BACK}{2026-12-14}{2026-12-17}
+\tache[crit]{Gabarit PDF devis et facture (EF-08, ENF)}{\FRONT}{2026-12-14}{2026-12-23}
+\tache{Statuts et conversion devis$\rightarrow$facture (EF-09, 10)}{\BACK}{2026-12-18}{2026-12-23}
+\tache{Règlements et reste à payer (EF-12)}{\BACK}{2026-12-21}{2026-12-30}
+\tache{Factures d’avoir (EF-11)}{\BACK, \DBA}{2026-12-28}{2026-12-31}
+\tache{Bonus S : tableau de bord, CSV, journal}{\FRONT}{2027-01-04}{2027-01-08}
+
+% ----- QUALITÉ & RECETTE -----
+\def\sectcol{qua}
+\phase{Qualité \& recette}{2026-12-01}{2027-01-18}
+\tache{Script de recette : CT-03, CT-04}{\QA}{2026-12-01}{2026-12-02}
+\tache{Tests automatisés CT-01, CT-02}{\QA, \BACK}{2026-12-07}{2026-12-15}
+\tache[crit]{Recette complète CT-01 à CT-06}{\QA}{2026-12-28}{2026-12-31}
+\tache[crit]{Corrections, puis gel du code le 11/01}{\tous}{2027-01-04}{2027-01-11}
+\tache{Recette croisée entre groupes (README)}{\QA}{2027-01-07}{2027-01-08}
+\tache{Vidéo de démonstration (5 min max.)}{\FRONT, \CP}{2027-01-11}{2027-01-13}
+\tache{Répétitions chronométrées de la soutenance}{\tous}{2027-01-15}{2027-01-18}
+
+% ----- Fêtes de fin d'année -----
+\global\advance\rown by 1
+\node[anchor=east,font=\scriptsize\itshape,inner sep=0pt] at (-0.4,\the\rown) {Fêtes de fin d’année : charge réduite};
+\offset{2026-12-23}{\xs}\offset{2027-01-01}{\xe}\edef\xe{\the\numexpr\xe+1\relax}
+\fill[fetes] (\xs,{\the\rown-0.31}) rectangle (\xe,{\the\rown+0.31});
+
+% ----- Jalons -----
+\global\advance\rown by 1
+\node[anchor=east,font=\scriptsize\bfseries\color{rouge},inner sep=0pt] at (-0.4,\the\rown)
+  {Jalons R3 \ \textperiodcentered\ R4 \ \textperiodcentered\ R5 \ \textperiodcentered\ R6 \ \textperiodcentered\ soutenances};
+\jalon{2026-12-03}  % R3   >>> À MODIFIER si la date de dépôt change
+\jalon{2026-12-17}  % R4
+\jalon{2026-12-31}  % R5
+\jalon{2027-01-14}  % R6
+\offset{2027-01-18}{\xs}\offset{2027-01-22}{\xe}\edef\xe{\the\numexpr\xe+1\relax}
+\fill[souten] (\xs,{\the\rown-0.31}) rectangle (\xe,{\the\rown+0.31});   % soutenances
+
+% ----- Cadre, en-têtes, grille, « aujourd'hui » -----
+\pgfmathsetmacro{\bas}{\the\rown+0.8}
+\begin{pgfonlayer}{bg}
+  \foreach \i in {1,...,8}{\draw[gray!70,dash pattern=on 2pt off 2pt,line width=0.4pt] (7*\i,0.4) -- (7*\i,\bas);}
+\end{pgfonlayer}
+% mois
+\foreach \a/\b/\m in {0/8/{nov.},8/39/{décembre 2026},39/63/{janvier 2027}}{
+  \draw[fill=entete,line width=0.4pt] (\a,-1.4) rectangle (\b,-0.5);
+  \node[font=\tiny\bfseries] at ({(\a+\b)/2},-0.95) {\m};
+}
+% semaines
+\foreach \i/\w in {0/{S48 · 23/11},1/{S49 · 30/11},2/{S50 · 07/12},3/{S51 · 14/12},4/{S52 · 21/12},5/{S53 · 28/12},6/{S01 · 04/01},7/{S02 · 11/01},8/{S03 · 18/01}}{
+  \draw[fill=entete,line width=0.4pt] (7*\i,-0.5) rectangle (7*\i+7,0.4);
+  \node[font=\tiny\bfseries] at (7*\i+3.5,-0.05) {\w};
+}
+\draw[line width=0.5pt] (0,-1.4) rectangle (63,\bas);
+% aujourd'hui = fin du jour de mise à jour
+\offset{\dateMAJ}{\xa}\edef\xa{\the\numexpr\xa+1\relax}
+\draw[titre,line width=1.1pt] (\xa,0.4) -- (\xa,\bas);
+\node[font=\scriptsize\bfseries\color{titre},anchor=north] at (\xa,{\bas+0.2}) {Aujourd’hui};
+\end{tikzpicture}}
+
+\vspace{3mm}
+{\small \textbf{Règles.} Tout le périmètre R5 fonctionne le \textbf{mercredi 23/12} ; la semaine du 28/12 sert à la recette (même si R5 est reporté au 07/01). Chaque lundi, le chef de projet met à jour \texttt{progress=} et « aujourd’hui », et alerte sur toute barre rouge en retard de plus de 2 jours.\par}
+\end{document}
