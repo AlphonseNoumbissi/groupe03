@@ -1,0 +1,30 @@
+# Importe l'outil de connexion à la base. Django l'a déjà configuré
+# avec les réglages de settings.py (qui viennent du fichier .env).
+from django.db import connection
+
+# Importe l'objet qui représente une réponse envoyée au navigateur.
+from django.http import HttpResponse
+
+
+# Une "vue" est une fonction appelée quand quelqu'un visite une adresse.
+# "request" contient les infos de la visite (on ne s'en sert pas ici).
+def accueil(request):
+    try:
+        # Ouvre un curseur : l'objet qui envoie des requêtes SQL à MySQL.
+        with connection.cursor() as cur:
+            # Demande à MySQL sa version et le compte connecté.
+            cur.execute("SELECT VERSION(), CURRENT_USER()")
+            # Récupère la réponse (une seule ligne, deux valeurs).
+            version, utilisateur = cur.fetchone()
+
+        # Tout a marché : renvoie une page HTML avec les deux valeurs.
+        return HttpResponse(
+            f"<h1>Connexion à la base : OK</h1>"
+            f"<p>Utilisateur SQL : {utilisateur}</p>"
+            f"<p>MySQL {version}</p>")
+
+    except Exception:
+        # Une erreur est arrivée (base arrêtée, mauvais mot de passe...).
+        # On affiche un message simple, sans trace technique (règle 8).
+        # Le code 500 veut dire "erreur du serveur".
+        return HttpResponse("<h1>Connexion à la base : ÉCHEC</h1>", status=500)
