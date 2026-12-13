@@ -1,0 +1,13 @@
+<h1>Clients</h1>
+<table border="1" cellpadding="4">
+  <tr><th>Code</th><th>Type</th><th>Nom</th><th>Téléphone</th><th>E-mail</th></tr>
+  {% for c in clients %}
+  <tr>
+    <td>{{ c.code_client }}</td>
+    <td>{{ c.type_client }}</td>
+    <td>{{ c.nom_client }}</td>
+    <td>{{ c.telephone|default:"" }}</td>
+    <td>{{ c.email|default:"" }}</td>
+  </tr>
+  {% endfor %}
+</table>
