@@ -1,0 +1,13 @@
+{% if e %}
+<h1>{{ e.raison_sociale }}</h1>
+<p>{{ e.slogan|default:"" }}</p>
+<p>{{ e.adresse }}, {{ e.ville }} - {{ e.boite_postale|default:"" }}</p>
+<p>Tél : {{ e.telephone_1 }} - {{ e.email }}</p>
+<p>NIU : {{ e.niu }} - RCCM : {{ e.rccm }}</p>
+<p>{{ e.forme_juridique }} au capital de {{ e.capital }} FCFA</p>
+<p>Banque : {{ e.banque }} - Compte : {{ e.rib }}</p>
+<p>Mobile Money : {{ e.mobile_money|default:"" }}</p>
+<pre>{{ e.conditions_generales }}</pre>
+{% else %}
+<p>Aucune ligne dans la table entreprise.</p>
+{% endif %}

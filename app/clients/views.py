@@ -1,8 +1,13 @@
 from django.shortcuts import render
-from .models import Client
+
+from .services import get_clients, get_entreprise
 
 
 def liste_clients(request):
-    clients = Client.objects.order_by("code_client")
-    return render(request, "clients/liste.html", {"clients": clients})
+    # Page de la liste des clients
+    return render(request, "clients/liste.html", {"clients": get_clients()})
 
+
+def en_tete(request):
+    # Page de contrôle : affiche l'en-tête lu en base
+    return render(request, "clients/en_tete.html", {"e": get_entreprise()})
