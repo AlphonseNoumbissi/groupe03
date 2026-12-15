@@ -2,6 +2,7 @@ from django.db import models
 
 
 class Client(models.Model):
+    # Clé primaire : le code client (ex. CLI-0001), du texte
     code_client = models.CharField(primary_key=True, max_length=12)
     type_client = models.CharField(max_length=10)
     nom_client = models.CharField(max_length=120)
@@ -11,5 +12,38 @@ class Client(models.Model):
     archive = models.BooleanField()
 
     class Meta:
-        managed = False      # Django lit la table, ne la crée pas
-        db_table = "client"  # nom de la table dans MySQL
+        managed = False      # Django lit la table, il ne la crée pas
+        db_table = "client"
+
+
+class Entreprise(models.Model):
+    # Une seule ligne dans cette table (id_entreprise = 1)
+    id_entreprise = models.PositiveSmallIntegerField(primary_key=True)
+    raison_sociale = models.CharField(max_length=120)
+    sigle = models.CharField(max_length=20)
+    forme_juridique = models.CharField(max_length=40)
+    capital = models.DecimalField(max_digits=14, decimal_places=0)
+    slogan = models.CharField(max_length=200, blank=True, null=True)
+    adresse = models.CharField(max_length=200)
+    boite_postale = models.CharField(max_length=30, blank=True, null=True)
+    ville = models.CharField(max_length=60)
+    telephone_1 = models.CharField(max_length=20)
+    telephone_2 = models.CharField(max_length=20, blank=True, null=True)
+    email = models.CharField(max_length=120)
+    site_web = models.CharField(max_length=120, blank=True, null=True)
+    niu = models.CharField(max_length=40)
+    rccm = models.CharField(max_length=40)
+    banque = models.CharField(max_length=80)
+    rib = models.CharField(max_length=40)
+    mobile_money = models.CharField(max_length=20, blank=True, null=True)
+    conditions_generales = models.TextField()
+    signataire_nom = models.CharField(max_length=100)
+    signataire_qualite = models.CharField(max_length=60)
+    # Images (MEDIUMBLOB) : vides pour l'instant
+    logo = models.BinaryField(blank=True, null=True)
+    cachet = models.BinaryField(blank=True, null=True)
+    signature = models.BinaryField(blank=True, null=True)
+
+    class Meta:
+        managed = False
+        db_table = "entreprise"
