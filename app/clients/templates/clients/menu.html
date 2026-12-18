@@ -1,0 +1,14 @@
+<p>Connecté : {{ request.session.nom }} ({{ request.session.role }})
+   - <a href="/deconnexion/">Déconnexion</a></p>
+<h1>Menu</h1>
+<ul>
+  {% if request.session.role == "ADMIN" or request.session.role == "COMMERCIAL" %}
+  <li><a href="/clients/">Clients</a></li>
+  {% endif %}
+  {% if request.session.role == "ADMIN" or request.session.role == "COMPTABLE" %}
+  <li><a href="/factures/emettre/">Émission des factures</a></li>
+  {% endif %}
+  {% if request.session.role == "ADMIN" %}
+  <li><a href="/entreprise/">En-tête de l'entreprise</a></li>
+  {% endif %}
+</ul>
