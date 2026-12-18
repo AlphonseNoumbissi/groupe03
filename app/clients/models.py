@@ -47,3 +47,19 @@ class Entreprise(models.Model):
     class Meta:
         managed = False
         db_table = "entreprise"
+
+
+class Utilisateur(models.Model):
+    # Table utilisateur, créée par 01_schema.sql (Django la lit seulement)
+    id_utilisateur = models.AutoField(primary_key=True)
+    login = models.CharField(max_length=40)
+    nom_utilisateur = models.CharField(max_length=100)
+    # Hash Argon2 du mot de passe : jamais le mot de passe en clair
+    hash_mot_de_passe = models.CharField(max_length=255)
+    # ADMIN, COMMERCIAL ou COMPTABLE (RG-19)
+    role = models.CharField(max_length=12)
+    actif = models.BooleanField()
+
+    class Meta:
+        managed = False
+        db_table = "utilisateur"

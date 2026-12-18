@@ -150,3 +150,11 @@ MAILERS = {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
+# Hachage des mots de passe : Argon2 (exigé par le plan, EF-14)
+PASSWORD_HASHERS = [
+    "django.contrib.auth.hashers.Argon2PasswordHasher",
+]
+
+# La session est stockée dans un cookie signé, pas dans la base :
+# la base est créée par les scripts SQL, Django n'y crée aucune table
+SESSION_ENGINE = "django.contrib.sessions.backends.signed_cookies"
