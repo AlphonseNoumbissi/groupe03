@@ -2,25 +2,27 @@
 from num2words import num2words
 
 
-def montant_en_lettres(montant):
-    # Transforme un montant entier en FCFA en texte.
-    # Exemple : 894017 -> "Huit cent quatre-vingt-quatorze mille dix-sept francs CFA"
-    # Le montant doit être un entier positif ou nul (pas de décimales en FCFA).
-    n = int(montant)
+def nombre_en_lettres(n):
+    # Écrit un entier en lettres, en minuscules : 2000000 -> "deux millions"
+    # C'est cette fonction que le test CT-02 vérifie, cas par cas.
+    n = int(n)
     if n < 0:
         raise ValueError("Le montant ne peut pas être négatif")
+    return num2words(n, lang="fr")
 
-    # num2words écrit le nombre en toutes lettres, en français
-    texte = num2words(n, lang="fr")
+
+def montant_en_lettres(montant):
+    # Version pour le PDF : majuscule initiale et devise.
+    # 894017 -> "Huit cent quatre-vingt-quatorze mille dix-sept francs CFA"
+    n = int(montant)
+    texte = nombre_en_lettres(n)
 
     # Règle du français : "un million de francs", "deux millions de francs"
-    # (le "de" s'ajoute quand le nombre est un nombre rond de millions)
     if n != 0 and n % 1_000_000 == 0:
         texte += " de"
 
     # "franc" au singulier pour 0 et 1, "francs" sinon
     unite = "franc" if n in (0, 1) else "francs"
 
-    # Première lettre en majuscule, puis la devise
     phrase = f"{texte} {unite} CFA"
     return phrase[0].upper() + phrase[1:]
