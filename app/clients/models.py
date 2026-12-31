@@ -63,3 +63,16 @@ class Utilisateur(models.Model):
     class Meta:
         managed = False
         db_table = "utilisateur"
+class Adresse(models.Model):
+    id_adresse = models.AutoField(primary_key=True)
+    nature_adresse = models.CharField(max_length=12)
+    rue = models.CharField(max_length=150)
+    quartier = models.CharField(max_length=60, blank=True, null=True)
+    ville = models.CharField(max_length=60)
+    boite_postale = models.CharField(max_length=30, blank=True, null=True)
+    code_client = models.ForeignKey(
+        Client, db_column="code_client", on_delete=models.DO_NOTHING,
+        related_name="adresses")
+    class Meta:
+        managed = False
+        db_table = "adresse"

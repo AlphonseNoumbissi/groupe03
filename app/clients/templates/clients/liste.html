@@ -1,6 +1,15 @@
+<p><a href="/menu/">Menu</a></p>
 <h1>Clients</h1>
+
+<!-- Recherche par nom, code ou téléphone -->
+<form method="get">
+  <input name="q" value="{{ q }}" placeholder="Nom, code ou téléphone">
+  <button type="submit">Rechercher</button>
+  <a href="/clients/nouveau/">Nouveau client</a>
+</form>
+
 <table border="1" cellpadding="4">
-  <tr><th>Code</th><th>Type</th><th>Nom</th><th>Téléphone</th><th>E-mail</th></tr>
+  <tr><th>Code</th><th>Type</th><th>Nom</th><th>Téléphone</th><th>E-mail</th><th>État</th><th>Actions</th></tr>
   {% for c in clients %}
   <tr>
     <td>{{ c.code_client }}</td>
@@ -8,6 +17,17 @@
     <td>{{ c.nom_client }}</td>
     <td>{{ c.telephone|default:"" }}</td>
     <td>{{ c.email|default:"" }}</td>
+    <td>{% if c.archive %}Archivé{% else %}Actif{% endif %}</td>
+    <td>
+      <a href="/clients/{{ c.code_client }}/modifier/">Modifier</a>
+      {% if not c.archive %}
+      <form method="post" action="/clients/{{ c.code_client }}/archiver/" style="display:inline">
+        {% csrf_token %}<button type="submit">Archiver</button>
+      </form>
+      {% endif %}
+    </td>
   </tr>
+  {% empty %}
+  <tr><td colspan="7">Aucun client trouvé.</td></tr>
   {% endfor %}
 </table>
