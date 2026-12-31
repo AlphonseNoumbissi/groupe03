@@ -1,0 +1,22 @@
+<p><a href="/menu/">Menu</a></p>
+<h1>Catalogue</h1>
+<form method="get">
+  <input name="q" value="{{ q }}" placeholder="Désignation ou référence">
+  <button type="submit">Rechercher</button>
+  <a href="/catalogue/nouveau/">Nouvel article</a>
+</form>
+<table border="1" cellpadding="4">
+  <tr><th>Référence</th><th>Désignation</th><th>Famille</th><th>Unité</th><th>Prix HT</th><th>Actions</th></tr>
+  {% for a in articles %}
+  <tr>
+    <td>{{ a.ref_article }}</td>
+    <td>{{ a.designation }}</td>
+    <td>{{ a.famille.libelle_famille }}</td>
+    <td>{{ a.unite.code_unite }}</td>
+    <td>{{ a.prix_catalogue_ht }}</td>
+    <td><a href="/catalogue/{{ a.ref_article }}/modifier/">Modifier</a></td>
+  </tr>
+  {% empty %}
+  <tr><td colspan="6">Aucun article trouvé.</td></tr>
+  {% endfor %}
+</table>
