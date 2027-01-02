@@ -4,6 +4,8 @@
 
 # Nom de contrainte -> message affiché
 PAR_CONTRAINTE = {
+    "uq_article_designation": "Un article portant cette désignation existe déjà.",
+    "ck_article_prix": "Le prix unitaire doit être strictement positif.",
     "uq_client_niu": "Ce NIU est déjà utilisé par un autre client.",
     "ck_client_niu_morale": "Le NIU est obligatoire pour une personne morale.",
     "ck_client_type": "Le type de client doit être « personne physique » ou « personne morale ».",

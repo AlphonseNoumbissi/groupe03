@@ -1,0 +1,17 @@
+<p><a href="/menu/">Menu</a></p>
+<h1>Documents</h1>
+<table border="1" cellpadding="4">
+  <tr><th>Type</th><th>Numéro</th><th>Client</th><th>Total TTC</th><th>Statut</th><th>Actions</th></tr>
+  {% for d in documents %}
+  <tr>
+    <td>{{ d.type_document }}</td>
+    <td>{{ d.numero|default:"Brouillon – numéro attribué à l’émission" }}</td>
+    <td>{{ d.code_client }}</td>
+    <td>{{ d.total_ttc }}</td>
+    <td>{{ d.statut }}</td>
+    <td>{% if d.statut == "BROUILLON" %}<a href="/documents/{{ d.id_document }}/emettre/">Émettre…</a>{% endif %}</td>
+  </tr>
+  {% empty %}
+  <tr><td colspan="6">Aucun document.</td></tr>
+  {% endfor %}
+</table>

@@ -2,8 +2,12 @@
    - <a href="/deconnexion/">Déconnexion</a></p>
 <h1>Menu</h1>
 <ul>
+  <li><a href="/documents/">Documents</a></li>
   {% if request.session.role == "ADMIN" or request.session.role == "COMMERCIAL" %}
   <li><a href="/clients/">Clients</a></li>
+  {% endif %}
+  {% if request.session.role == "ADMIN" or request.session.role == "COMMERCIAL" %}
+  <li><a href="/catalogue/">Catalogue</a></li>
   {% endif %}
   {% if request.session.role == "ADMIN" or request.session.role == "COMPTABLE" %}
   <li><a href="/factures/emettre/">Émission des factures</a></li>

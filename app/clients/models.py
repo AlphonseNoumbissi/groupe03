@@ -76,3 +76,37 @@ class Adresse(models.Model):
     class Meta:
         managed = False
         db_table = "adresse"
+# Table "unite" : les unités de mesure (U, ml, kg...)
+class Unite(models.Model):
+    code_unite = models.CharField(primary_key=True, max_length=3)  # clé : "kg"
+    libelle_unite = models.CharField(max_length=40)  # nom complet de l'unité
+
+    class Meta:
+        managed = False      # la table existe déjà, Django n'y touche pas
+        db_table = "unite"   # nom de la table dans MySQL
+
+
+# Table "famille" : les catégories d'articles (Câblage, Protection...)
+class Famille(models.Model):
+    code_famille = models.CharField(primary_key=True, max_length=10)  # clé : "CABL"
+    libelle_famille = models.CharField(max_length=60)  # nom de la famille
+
+    class Meta:
+        managed = False
+        db_table = "famille"
+
+
+# Table "article" : le catalogue (fournitures et prestations)
+class Article(models.Model):
+    ref_article = models.CharField(primary_key=True, max_length=20)  # référence
+    designation = models.CharField(max_length=150)  # nom de l'article
+    nature_article = models.CharField(max_length=12)  # FOURNITURE ou PRESTATION
+    # Prix hors taxes en FCFA, sans décimales
+    prix_catalogue_ht = models.DecimalField(max_digits=14, decimal_places=0)
+    # Liens vers les deux tables du dessus (db_column = nom de la colonne MySQL)
+    unite = models.ForeignKey(Unite, models.DO_NOTHING, db_column="code_unite")
+    famille = models.ForeignKey(Famille, models.DO_NOTHING, db_column="code_famille")
+
+    class Meta:
+        managed = False
+        db_table = "article"
