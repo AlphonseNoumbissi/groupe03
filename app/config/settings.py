@@ -158,3 +158,4 @@ PASSWORD_HASHERS = [
 # La session est stockée dans un cookie signé, pas dans la base :
 # la base est créée par les scripts SQL, Django n'y crée aucune table
 SESSION_ENGINE = "django.contrib.sessions.backends.signed_cookies"
+SESSION_EXPIRE_AT_BROWSER_CLOSE = True

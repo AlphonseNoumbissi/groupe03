@@ -1,0 +1,16 @@
+<h1>Émission</h1>
+{% if numero %}
+  <p>Document émis sous le numéro <strong>{{ numero }}</strong>.</p>
+{% else %}
+  {% if erreur %}<p style="color:red">{{ erreur }}</p>{% endif %}
+  <p>{{ d.type_document }} pour {{ d.code_client }}, total TTC : {{ d.total_ttc }} FCFA.</p>
+  {% if peut_emettre %}
+  <p>Après émission, ce document ne pourra plus être modifié.</p>
+  <form method="post">
+    {% csrf_token %}<button type="submit">Confirmer l’émission</button>
+  </form>
+  {% else %}
+  <p>Ce document est déjà émis.</p>
+  {% endif %}
+{% endif %}
+<p><a href="/documents/">Retour aux documents</a></p>
